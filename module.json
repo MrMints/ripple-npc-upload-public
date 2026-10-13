@@ -1,0 +1,15 @@
+{
+  "id": "ripple-npc-upload",
+  "title": "A Ripple in Time — NPC Upload",
+  "description": "Upload NPC names and skills, with separate portrait and token image uploads. No lore or journals.",
+  "version": "0.1.0",
+  "authors": [{ "name": "MrMints" }],
+  "compatibility": { "minimum": "13.345", "verified": "13.350", "maximum": "13" },
+  "relationships": { "systems": [{ "id": "ptu", "type": "system", "compatibility": { "minimum": "4.4.3", "maximum": "4.4.3" } }] },
+  "esmodules": ["main.js"],
+  "styles": ["upload.css"],
+  "url": "https://github.com/MrMints/ripple-npc-upload-public",
+  "manifest": "https://raw.githubusercontent.com/MrMints/ripple-npc-upload-public/main/module.json",
+  "download": "https://github.com/MrMints/ripple-npc-upload-public/releases/download/v0.1.0/ripple-npc-upload-v0.1.0.zip",
+  "bugs": "https://github.com/MrMints/ripple-npc-upload-public/issues"
+}

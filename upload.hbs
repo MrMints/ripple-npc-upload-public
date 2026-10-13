@@ -1,0 +1,42 @@
+<div class="npc-upload-content">
+  <p class="npc-intro">Upload an NPC's name and skills. Add portrait and token images separately.</p>
+  <label class="npc-field">Create or update
+    <select name="actorTarget" {{#if busy}}disabled{{/if}}>
+      <option value="">Create new NPC</option>
+      {{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+    </select>
+  </label>
+  <label class="npc-field">NPC file (.json)
+    <input type="file" name="npcFile" accept=".json,application/json" {{#if busy}}disabled{{/if}}>
+    <small>{{filename}}. Optional: enter the name and skills directly.</small>
+  </label>
+  <label class="npc-field">NPC name
+    <input type="text" name="npcName" value="{{name}}" maxlength="120" required {{#if busy}}disabled{{/if}}>
+  </label>
+  <div class="npc-images">
+    <label class="npc-field">Portrait
+      <input type="file" name="portraitFile" accept="image/png,image/jpeg,image/webp,image/gif" {{#if busy}}disabled{{/if}}>
+      <small>{{portraitFile}}</small>
+    </label>
+    <label class="npc-field">Token
+      <input type="file" name="tokenFile" accept="image/png,image/jpeg,image/webp,image/gif" {{#if busy}}disabled{{/if}}>
+      <small>{{tokenFile}}</small>
+    </label>
+  </div>
+  <p class="npc-hint">Unlisted skills start at Untrained for a new NPC. Updating keeps unlisted skills and existing images. Rank is the dice count; bonus is added to the roll.</p>
+  <table class="npc-skills">
+    <thead><tr><th>Skill</th><th>Rank</th><th>Bonus</th><th>Preview</th></tr></thead>
+    <tbody>{{#each skills}}
+      <tr><td><label for="npc-rank-{{key}}">{{label}}</label></td>
+        <td><select id="npc-rank-{{key}}" name="rank-{{key}}" {{#if ../busy}}disabled{{/if}}>{{#each ranks}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}} ({{value}}d6)</option>{{/each}}</select></td>
+        <td><input aria-label="{{label}} bonus" type="number" name="bonus-{{key}}" value="{{bonus}}" min="-99" max="99" step="1" required {{#if ../busy}}disabled{{/if}}></td>
+        <td class="npc-roll">{{roll}}</td></tr>
+    {{/each}}</tbody>
+  </table>
+  <p class="npc-message" role="status" aria-live="polite">{{message}}</p>
+  <footer class="npc-actions">
+    <button type="button" data-action="download" {{#if busy}}disabled{{/if}}>Download NPC file</button>
+    <button type="submit" {{#if busy}}disabled{{/if}}>Preview skills</button>
+    <button type="button" data-action="save" {{#unless canSave}}disabled{{/unless}}>{{targetLabel}}</button>
+  </footer>
+</div>

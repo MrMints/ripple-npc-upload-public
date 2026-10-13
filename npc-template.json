@@ -1,0 +1,23 @@
+{
+  "format": "ripple-npc-v1",
+  "name": "New NPC",
+  "skills": {
+    "acrobatics": { "rank": 2, "bonus": 0 },
+    "athletics": { "rank": 2, "bonus": 0 },
+    "charm": { "rank": 2, "bonus": 0 },
+    "combat": { "rank": 2, "bonus": 0 },
+    "command": { "rank": 2, "bonus": 0 },
+    "generalEd": { "rank": 2, "bonus": 0 },
+    "medicineEd": { "rank": 2, "bonus": 0 },
+    "occultEd": { "rank": 2, "bonus": 0 },
+    "pokemonEd": { "rank": 2, "bonus": 0 },
+    "techEd": { "rank": 2, "bonus": 0 },
+    "focus": { "rank": 2, "bonus": 0 },
+    "guile": { "rank": 2, "bonus": 0 },
+    "intimidate": { "rank": 2, "bonus": 0 },
+    "intuition": { "rank": 2, "bonus": 0 },
+    "perception": { "rank": 2, "bonus": 0 },
+    "stealth": { "rank": 2, "bonus": 0 },
+    "survival": { "rank": 2, "bonus": 0 }
+  }
+}

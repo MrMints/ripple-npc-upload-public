@@ -1,0 +1,17 @@
+.ripple-npc-upload .window-content { padding: 16px; overflow: auto; }
+.ripple-npc-upload .npc-upload-content { display: flex; flex-direction: column; gap: 12px; }
+.ripple-npc-upload .npc-intro { margin: 0; font-size: 1.05em; }
+.ripple-npc-upload .npc-field { display: flex; flex-direction: column; gap: 5px; font-weight: 600; }
+.ripple-npc-upload small, .ripple-npc-upload .npc-hint { font-weight: normal; font-size: 0.86em; line-height: 1.4; }
+.ripple-npc-upload .npc-images { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ripple-npc-upload input[type=file] { width: 100%; height: auto; padding: 5px 0; }
+.ripple-npc-upload .npc-skills { margin: 0; width: 100%; table-layout: fixed; }
+.ripple-npc-upload .npc-skills th, .ripple-npc-upload .npc-skills td { text-align: left; padding: 5px 6px; }
+.ripple-npc-upload .npc-skills th:nth-child(1) { width: 31%; }
+.ripple-npc-upload .npc-skills th:nth-child(2) { width: 34%; }
+.ripple-npc-upload .npc-skills th:nth-child(3) { width: 15%; }
+.ripple-npc-upload .npc-skills select, .ripple-npc-upload .npc-skills input { width: 100%; }
+.ripple-npc-upload .npc-roll { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ripple-npc-upload .npc-message { padding: 10px; border: 1px solid var(--color-border-light-primary, #777); border-radius: 5px; line-height: 1.4; }
+.ripple-npc-upload .npc-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 5px; }
+.ripple-npc-upload .npc-actions button { flex: 1; min-width: 150px; }
