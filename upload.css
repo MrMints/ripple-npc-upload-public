@@ -15,3 +15,26 @@
 .ripple-npc-upload .npc-message { padding: 10px; border: 1px solid var(--color-border-light-primary, #777); border-radius: 5px; line-height: 1.4; }
 .ripple-npc-upload .npc-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 5px; }
 .ripple-npc-upload .npc-actions button { flex: 1; min-width: 150px; }
+.ripple-batch .rb-content { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 10px; }
+.ripple-batch .rb-scroll { overflow-y: auto; flex: 1; padding-right: 8px; overflow-wrap: anywhere; }
+.ripple-batch .rb-scroll > * { margin: 0 0 14px; }
+.ripple-batch .rb-heading, .ripple-batch .rb-summary, .ripple-batch .rb-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ripple-batch .rb-heading strong { font-size: 1.35em; }
+.ripple-batch .rb-heading p { margin: 4px 0; }
+.ripple-batch .rb-heading a { white-space: nowrap; }
+.ripple-batch .rb-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ripple-batch .npc-field { min-width: 0; }
+.ripple-batch .rb-person, .ripple-batch .rb-result, .ripple-batch .rb-fields { padding: 12px; border: 1px solid #85858570; border-radius: 6px; margin-bottom: 10px; }
+.ripple-batch .rb-summary { margin-bottom: 12px; }
+.ripple-batch summary { cursor: pointer; padding: 3px 0; }
+.ripple-batch .rb-mon { border-left: 3px solid #4a928c; margin: 10px 0; padding: 2px 8px; }
+.ripple-batch .rb-warning { border-left: 3px solid #cd8e32; padding: 3px 8px; font-size: .93em; }
+.ripple-batch .rb-result button { flex: 0 0 120px; }
+.ripple-batch .npc-message { white-space: pre-line; max-height: 130px; overflow: auto; margin: 0; overflow-wrap: anywhere; }
+.ripple-batch textarea { width: 100%; font: 13px/1.45 monospace; margin-top: 6px; resize: vertical; }
+.ripple-batch button[data-action=importBatch]:enabled { background: #1c655e; border-color: #40857e; color: white; }
+.ripple-private { width: 100%; max-height: 100%; padding: 4px 8px; overflow: auto; }
+.ripple-private-text { white-space: pre-line; overflow-wrap: anywhere; }
+.ripple-private button { margin-top: 5px; font-size: .9em; height: auto; }
+#actors .ripple-import-actions { display: flex; gap: 4px; margin-top: 4px; }
+#actors .ripple-import-actions > button { flex: 1; padding-inline: 3px; }

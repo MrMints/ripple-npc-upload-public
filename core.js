@@ -14,13 +14,19 @@ export const RANKS = Object.freeze([
 const clone = value => structuredClone(value);
 const simplify = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const aliases = new Map(SKILLS.flatMap(({key, label}) => [[simplify(key), key], [simplify(label), key]]));
+for (const [alias, key] of Object.entries({
+  biochemistry: "medicineEd", charisma: "charm", education: "generalEd", engineering: "techEd",
+  occultism: "occultEd", willpower: "focus", zoology: "pokemonEd"
+})) aliases.set(alias, key);
 for (const [alias, key] of [["general", "generalEd"], ["medicine", "medicineEd"], ["occult", "occultEd"], ["pokemon", "pokemonEd"], ["technology", "techEd"], ["tech", "techEd"], ["techeducation", "techEd"], ["intimidate", "intimidate"]]) aliases.set(alias, key);
 
 export function integer(value, label, minimum, maximum) {
+  if (!["string", "number"].includes(typeof value) || !String(value).trim()) throw new Error(`${label} must be a whole number.`);
   if (value === "" || value === null || typeof value === "boolean" || !Number.isInteger(Number(value)) || Number(value) < minimum || Number(value) > maximum) throw new Error(`${label} must be a whole number from ${minimum} to ${maximum}.`);
   return Number(value);
 }
 export function rankValue(value) {
+  if (!["string", "number"].includes(typeof value)) throw new Error("Invalid skill rank.");
   const match = RANKS.find(rank => simplify(rank.label) === simplify(value));
   const number = match?.value ?? Number(value);
   if (!RANKS.some(rank => rank.value === number)) throw new Error(`Invalid skill rank: ${String(value)}. Use 1, 2, 3, 4, 5, 6, or 8.`);
@@ -83,7 +89,8 @@ function temporary(data, ActorClass) {
   const actor = new ActorClass(clone(data));
   // Foundry construction normally prepares automatically; an explicit fresh
   // preparation also allows model behavior to be checked before saving.
-  actor.prepareData();
+  if (actor.reset) actor.reset();
+  else actor.prepareData();
   return actor;
 }
 export function checkSkills(actor, profile) {
@@ -180,7 +187,8 @@ export async function saveActor(profile, { game, ActorClass, actorId = "", image
   // but never replaces an existing image or deletes any world document.
   const saved = actor ? await actor.update(prepared.patch) : await ActorClass.create(prepared.data);
   if (!saved) throw new Error("Foundry did not save the NPC.");
-  saved.prepareData();
+  if (saved.reset) saved.reset();
+  else saved.prepareData();
   try { checkSkills(saved, normalized); }
   catch (error) { throw new Error(`NPC saved, but skill verification failed: ${error.message}`); }
   return saved;

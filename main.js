@@ -1,7 +1,10 @@
-import { MODULE_ID, SKILLS, RANKS, defaultProfile, parseProfile, validateProfile, readActorProfile, assertEnvironment, prepareActor, saveActor, uploadImage } from "./core.js";
+import { MODULE_ID, SKILLS, RANKS, defaultProfile, parseProfile, validateProfile, readActorProfile, assertEnvironment, prepareActor, saveActor } from "./core.js";
 
+import { BatchApp } from "./batch-app.js";
+import { imageStorage } from "./import.js";
+import { gmSheet } from "./notes.js";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const picker = () => foundry.applications.apps.FilePicker.implementation ?? CONFIG.ux.FilePicker;
+let batch;
 let app;
 
 export class NpcUploadApp extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -121,26 +124,9 @@ export class NpcUploadApp extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       const actor = this.actorId ? game.actors.get(this.actorId) : null;
       if (this.actorId && (!actor || JSON.stringify(actor.toObject()) !== this.previewFingerprint)) throw new Error("This actor changed after preview. Preview again before updating.");
-      const Picker = picker();
-      const directory = game.settings.get(MODULE_ID, "imageDirectory");
-      let directoryReady = false;
-      const ensureDirectory = async () => {
-        if (directoryReady) return;
-        if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(directory)) throw new Error("Set an image folder name using letters, numbers, hyphens or underscores in Module Settings.");
-        const root = await Picker.browse("data", "");
-        const exists = root.dirs?.some(path => decodeURIComponent(path.split("?")[0]).replace(/\/$/, "").endsWith(`/${directory}`) || path === directory);
-        if (!exists) {
-          const created = await Picker.createDirectory("data", directory, { notify: false });
-          if (created?.error || created?.status === "error") throw new Error(created.error ?? created.message ?? "Image folder creation failed.");
-        }
-        // Checks actual read permission before dispatching image uploads.
-        await Picker.browse("data", directory);
-        directoryReady = true;
-      };
       const saved = await saveActor(this.profile, {
         game, ActorClass: CONFIG.Actor.documentClass, actorId: this.actorId,
-        images: this.images, ensureDirectory,
-        upload: (file, kind) => uploadImage(file, kind, { Picker, directory, randomID: foundry.utils.randomID })
+        images: this.images, ...imageStorage()
       });
       this.actorId = saved.id;
       this.images = {};
@@ -170,12 +156,18 @@ function open() {
   try { assertEnvironment(game); app ??= new NpcUploadApp(); return app.render(true); }
   catch (error) { ui.notifications.error(error.message); }
 }
+function openBatch() {
+  try { assertEnvironment(game); batch ??= new BatchApp(); if (!batch.busy) return batch.render(true); }
+  catch (error) { ui.notifications.error(error.message); }
+}
+Hooks.on("renderActorSheet", gmSheet);
 Hooks.once("init", () => {
+  game.settings.registerMenu(MODULE_ID, "batch", { name: "NPC Batch Import", label: "Import trainers", hint: "Prepare NPCs, biography, artwork and linked Pokémon.", icon: "fas fa-users", type: BatchApp, restricted: true });
   game.settings.register(MODULE_ID, "imageDirectory", { name: "NPC image folder", hint: "Uploaded portraits and tokens are stored here. Use one folder name.", scope: "world", config: true, type: String, default: "ripple-npc-images" });
   game.settings.registerMenu(MODULE_ID, "upload", { name: "NPC Upload", label: "Open NPC Upload", hint: "Upload names and skills, with separate portrait and token images.", icon: "fas fa-user-plus", type: NpcUploadApp, restricted: true });
 });
 Hooks.once("ready", () => {
-  game.modules.get(MODULE_ID).api = { open };
+  game.modules.get(MODULE_ID).api = { open, openBatch };
 });
 Hooks.on("renderActorDirectory", (application, html) => addButton(html));
 Hooks.on("renderAbstractSidebarTab", (application, html) => addButton(html));
@@ -186,9 +178,15 @@ function addButton(html) {
   if (!actors || actors.querySelector(".ripple-npc-upload-button")) return;
   const header = actors.querySelector(".directory-header");
   if (!header) return;
-  const button = document.createElement("button");
-  button.type = "button"; button.className = "ripple-npc-upload-button";
-  button.innerHTML = '<i class="fas fa-user-plus"></i> NPC Upload';
-  button.addEventListener("click", open);
-  header.append(button);
+  const row = document.createElement("div");
+  row.className = "ripple-import-actions";
+  for (const [label, icon, action] of [["Batch NPCs","users",openBatch], ["NPC Upload","user-plus",open]]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ripple-npc-upload-button";
+    button.innerHTML = `<i class="fas fa-${icon}"></i> ${label}`;
+    button.addEventListener("click", action);
+    row.append(button);
+  }
+  header.append(row);
 }

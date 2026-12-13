@@ -1,10 +1,10 @@
 {
   "name": "ripple-npc-upload",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "test": "node upload.test.js",
-    "check": "node --check core.js && node --check main.js"
+    "test": "node --test upload.test.js batch.test.js",
+    "check": "node --check core.js && node --check main.js && node --check batch.js && node --check import.js && node --check notes.js && node --check batch-app.js"
   }
 }

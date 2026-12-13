@@ -1,79 +1,114 @@
 # A Ripple in Time — NPC Upload
 
-For Foundry VTT 13 and Pokémon Carbon 4.4.3. Import an NPC's name and skills, and upload portrait and token images separately. No lore, journals, backstory, or campaign reference documents are included.
+**Version 0.2.0** · Foundry VTT 13.345–13.351 · Pokémon Carbon / PTU 1.05, system `ptu` 4.4.3
 
-## Public use and adaptation
+Import a roster in one pass. Each trainer gets a human character sheet with 17 skills, separate portrait and prototype token, three biography fields and optional GM Info. Each Pokémon has its own usable actor sheet and a link to its trainer. The original single-NPC editor remains available.
 
-This project is public and free to take, use, copy, and modify under the MIT license. It was written for **MrMints's A Ripple in Time campaign**, not as a universal actor importer. For another person's campaign, adapt the campaign name/branding and default image folder to their setup. Different Foundry versions or game systems require changes to the compatibility checks and system-specific skill fields and calculations. Review and test those changes in the target world. Someone using the same supported Foundry/Carbon versions can use the existing functionality, but the campaign branding and defaults remain specific to this project.
+## Install on The Forge
 
-The uploader creates or updates human NPC actors from a small JSON file or the on-screen form. It verifies their skill ranks and roll bonuses using Carbon, uploads portrait and token files separately, and assigns the resulting image paths. It preserves unrelated data on existing actors and imports no narrative lore or journals. No campaign NPC records or approved character artwork are distributed with the module.
-
-## Install
-
-**The Forge:** Open the Bazaar → Install From Manifest and paste:
+In [The Bazaar](https://forge-vtt.com/bazaar), choose **Install from Manifest** and paste this URL. Turn off **Install from the Bazaar** if offered, then install the custom module.
 
 ```text
 https://raw.githubusercontent.com/MrMints/ripple-npc-upload-public/main/module.json
 ```
 
-Disable **Install from Bazaar if available** if offered, then install. Enable **A Ripple in Time — NPC Upload** in your world's Manage Modules and reload. You can also download the release ZIP and use My Foundry / Games Configuration → Summon Import Wizard. [Forge custom-module instructions](https://forums.forge-vtt.com/t/how-to-upload-a-modified-version-of-a-module-system/10510).
+Enable **A Ripple in Time — NPC Upload** in the world's **Manage Modules** and reload. If you already use 0.1.0, update the same module and check for version 0.2.0. Existing actors stay unchanged.
 
-**Local Foundry:** Extract the ZIP into your Foundry User Data `Data/modules` directory. The resulting path must be `Data/modules/ripple-npc-upload/module.json`. Restart Foundry, enable the module in Manage Modules, and reload the world.
+[Download the packaged ZIP](https://raw.githubusercontent.com/MrMints/ripple-npc-upload-public/main/dist/ripple-npc-upload-v0.2.0.zip) for [The Forge's Import Wizard](https://forums.forge-vtt.com/t/how-to-upload-a-modified-version-of-a-module-system/10510) or local installation. Locally, extract into `Data/modules` so the path is `Data/modules/ripple-npc-upload/module.json`. Restart Foundry and enable the module.
 
-## Upload an NPC
+## Import your first roster
 
-1. Click **NPC Upload** in the Actors sidebar. You can also open it through Configure Settings → Module Settings → NPC Upload.
-2. Choose the NPC JSON file. Alternatively, enter a name and choose the skills directly in the form.
-3. Choose a **Portrait** image and a separate **Token** image from your computer. PNG, JPG, WebP and GIF are accepted, up to 20 MB each.
-4. Review the ranks and roll bonuses. Click **Preview skills**, then **Create NPC**.
+1. Download the [two-trainer example](https://raw.githubusercontent.com/MrMints/ripple-npc-upload-public/main/batch-template.json) or click **Batch template** in the importer. Replace the sample records with your own. Keep the JSON and images on your computer until ready to import.
+2. As GM, open **Actors → Batch NPCs**. Choose multiple individual JSON files, one roster or paste JSON. File and paste inputs are combined. Use **Clear files** before changing batches.
+3. Select all artwork together in **Portraits and tokens**. For a trainer named Sample Ranger, `Sample Ranger - Portrait.png` and `Sample Ranger - Token.png` match automatically. Leave the matching JSON fields blank for automatic matching. Use a separate overhead token file for your trainer.
+4. Choose an existing parent folder, such as the trainer's faction, or leave it at the top level. **Preview batch** validates the roster, checks artwork and builds the Pokémon in memory. Review warnings, skill rolls, party members, moves and abilities. A fresh preview can reroll generated details.
+5. Click **Import** once. The button shows the total number of actors. Check each result with **View trainer**, open the trainer's **Party** window and place a fresh token to confirm the artwork.
 
-Portrait and token uploads use the configured Foundry file picker, including Forge's hosted file paths. No Forge API key is needed. The GM needs image upload and folder creation access. The default image folder is `ripple-npc-images`; its name can be changed in Module Settings.
+```text
+Selected parent
+├── Sample Ranger
+│   ├── Box
+│   ├── Party
+│   │   ├── Scout (Eevee)
+│   │   └── Pikachu
+│   └── Sample Ranger (trainer)
+└── Sample Gardener
+    ├── Box
+    │   └── Caterpie
+    ├── Party
+    │   └── Bulbasaur
+    └── Sample Gardener (trainer)
+```
 
-The tool verifies all 17 displayed skill ranks and bonuses with Carbon before saving, then checks the saved actor again. Rank controls the number of d6; bonus is the flat number added to that roll. New actors are ordinary Carbon human actors with the system's default level and stats; this tool does not create a complete combat build or check player advancement budgets. Virtuoso (8d6) is available because Carbon supports it; use it only when appropriate to your campaign.
+You can also open the importer from **Configure Settings → Module Settings → NPC Batch Import** or a script macro with `game.modules.get("ripple-npc-upload").api.openBatch()`.
 
-## Update an NPC
+## Prepare the data
 
-Select its name under **Create or update** before loading the revised NPC file. Unlisted skills remain as they are. Choose new images only when replacing artwork. Preview, then click **Update NPC**. Actor changes after preview require another preview.
-
-Updates change the name, skill ranks/bonuses, and only the images you select. They preserve HP, level, stats, inventory, Features, Edges, permissions, folders, existing notes, and scene tokens. The new token image is set on the actor's prototype and is used for newly placed tokens; existing scene tokens keep their current images. New actors use linked prototype tokens.
-
-The tool does not automatically match uploaded names to existing actors. Choose the existing actor explicitly. Creating another human actor with the same name is blocked to prevent accidental duplicates.
-
-## NPC file format
-
-Use `npc-template.json`, or click **Download NPC file** after entering the name and skills. This produces a reusable file that can be kept in Drive and loaded again later. Download it from Drive to your computer before choosing it in the uploader. Images stay separate from the JSON. No Google account setup or direct Drive connection is needed in Foundry.
+For each trainer, gather a unique name, verified skill ranks and bonuses, approved art, the public sheet text and a list of exact species and levels. Confirm which Pokémon are active and which belong in the box. Keep secret material in `gmInfo` only, in a private working copy. Use only trusted files and image sources. The example contains fictional test data.
 
 ```json
 {
-  "format": "ripple-npc-v1",
-  "name": "NPC name",
-  "skills": {
-    "athletics": { "rank": 3, "bonus": 0 },
-    "Technology Education": { "rank": "Expert", "bonus": 2 }
-  }
+  "format": "ripple-npc-batch-v2",
+  "npcs": [
+    {
+      "name": "Sample Ranger",
+      "level": 4,
+      "portrait": "ranger.png",
+      "token": "ranger-overhead.webp",
+      "skills": { "Command": { "rank": "Adept", "bonus": 1 }, "Zoology": 3 },
+      "physicalDescription": "Wears a green coat with a patched sleeve.",
+      "background": "Maintains a trail through the hills.",
+      "personality": "Offers tea before asking questions.",
+      "gmInfo": "",
+      "party": [{ "species": "Eevee", "name": "Scout", "level": 12 }],
+      "box": []
+    }
+  ]
 }
 ```
 
-For new NPCs, unlisted skills start at Untrained (2d6, +0). For updates, unlisted skills retain their current values. Rank names and numeric ranks are accepted: Pathetic 1, Untrained 2, Novice 3, Adept 4, Expert 5, Master 6, Virtuoso 8. Rank 7 is invalid. Education labels are mapped to Carbon's keys `generalEd`, `medicineEd`, `occultEd`, `pokemonEd`, `techEd`; Intimidation maps to `intimidate`.
+| Input | Rules and defaults |
+| --- | --- |
+| JSON | A roster as above, an array of trainer records or one trainer per file. A single record can use `ripple-npc-v2`, the earlier `ripple-npc-v1` or omit `format`. Up to 100 trainers per batch and 4 MiB per JSON file. |
+| Trainer | `name` is required. Level defaults to 1 and must fit the world's advancement rules. Optional `height` and `weight` are text with units. Trainer stats use system defaults. Assign any additional combat stats, Features, Edges, equipment and training separately. |
+| Skills | Supply numeric ranks or names, optionally with a flat `bonus`. Pathetic 1, Untrained 2, Novice 3, Adept 4, Expert 5, Master 6 and Virtuoso 8 are valid. Unlisted skills default to 2d6 + 0. Unknown and duplicate keys are rejected. No ranks are inferred from descriptions. |
+| Public biography | `physicalDescription`, `background` and `personality` are plain text. Use `\n` for line breaks. The narrative background is separate from the system's mechanical background bonuses. Missing fields stay blank. |
+| Private biography | `gmInfo` is optional. See the privacy section before using real notes. |
+| Pokémon | `party` accepts up to six entries. `box` accepts up to 100 reserves. Each needs an exact `ptu.species` pack name or entry ID and an integer `level` from 1 to 100. Use the exact form in the pack. `name` is a nickname. Optional `shiny` defaults to false. `gender` accepts male, female or genderless. `nature` accepts a PTU nature. |
+| Images | Both trainers and Pokémon support independent `portrait` and `token` fields. Enter a selected filename, Foundry data path with a folder, or HTTPS asset URL. Preview loads those URLs. Use durable paths accessible to your game. Local PNG, JPEG, WebP and GIF uploads can be up to 20 MiB each. |
 
-A native Carbon human Actor JSON export is also accepted as a **source of name and base skills only**. The uploader adds its background rank adjustments once, ignores derived totals and transient modifiers, and does not import its other actor data. Feature/item/global bonuses from the source export are not included; review the ranks and bonuses in the form. For exact reuse, prefer this tool's **Download NPC file** format, which records the requested effective ranks and bonuses.
+The skill parser accepts both PTU and Carbon labels. Biochemistry maps to Medicine Education, Charisma to Charm, Education to General Education, Engineering to Technology Education, Occultism to Occult Education, Willpower to Focus, Zoology to Pokémon Education and Intimidation to Intimidate. The template shows all 17 skills.
 
-When updating an actor with background/Feature/effect contributions, the uploader adjusts the saved base fields to reach the requested effective ranks and bonuses. It rejects combinations Carbon cannot reproduce rather than silently changing them. It does not add or remove Features or Edges. Carbon's live roll-option modifiers can still apply conditionally during a particular roll.
+### Artwork and generated Pokémon
 
-## Validation
+For a Pokémon use its trainer, group and one-based position, such as `Sample Ranger - Party 1 - Portrait.png` or `Sample Ranger - Box 1 - Token.png`. Matching ignores case and separators. Explicit filenames take precedence. Ambiguous matches and missing explicit files block preview. Unused files are listed and stay local. Blank trainer images produce warnings and leave Foundry defaults. Pokémon use the system's sprite paths when available, including a PNG fallback. Supply your own token for custom overhead artwork.
 
-Automated tests cover all supported ranks, all 17 skills, aliases, separate bonuses, background/effect compensation, persistence after reconstruction, partial updates, duplicate/deleted targets, image upload failures, returned hosted paths, and preservation of unrelated actor data. The local test harness also executes the skill-calculation loop from the available Carbon 4.4.3 source. JavaScript syntax checks and a browser UI harness are run separately.
+The GM needs upload and folder permissions. The module uses Foundry's file picker, stores the returned hosted paths and creates unique filenames in `ripple-npc-images`, configurable in Module Settings. No Google Drive connection or API key is required. Download files from Drive first.
 
-No licensed running Foundry/Forge world is available here. These are source and harness checks; live world testing remains to be done. The manifest's verified field names the targeted Foundry version, not a completed live test.
+PTU's installed generator determines stats, moves, abilities, capabilities and unspecified gender or nature. The requested species is held fixed during generation. Review any campaign-specific move choices or forms. The importer sets linked prototype tokens and initializes HP. It never creates scene tokens. Both Party and Box contain separate Pokémon actors with the trainer ID and boxed status set.
 
-First-world check: import a test NPC, reload, confirm every displayed rank/bonus, roll one skill, place a token, then update one skill and image. Confirm the other fields remain intact. Deleting the test actor uses Foundry's usual controls. A failed save after successful image uploads can leave unused uniquely named image files; existing artwork is never overwritten.
+### GM Info and backups
 
-## Development
+Only a full Gamemaster can import private notes. The module creates a world Journal compendium named **Ripple NPC GM Notes** on first use. Only the Gamemaster role has access. An existing pack with broader readership or a locked pack blocks new private imports. Each trainer stores a reference in the native GM Info field. The module shows the note there for GMs. Use **Open GM note** to edit, then reopen the sheet to refresh.
 
-Run `node upload.test.js` from this directory. The native-source test is skipped when the separate local Carbon reference checkout is absent. Run `node --check core.js` and `node --check main.js` for syntax. Package on Windows with `./package.ps1`.
+Keep the pack private and back it up with your world. An actor export alone carries only the reference. Deleting a trainer does not delete its private journal entry. The original input JSON can contain plaintext secrets. Never publish that file or put private details into image paths, actor names or public fields.
 
-Script macro to open the installed tool:
+### Conflicts and recovery
 
-```js
-game.modules.get("ripple-npc-upload").api.open();
-```
+Back up the world before a large import. Run one import at a time. Batch mode creates new actors only. An exact trainer name from a completed batch is skipped, even if the new JSON differs. Another existing human actor of that name, a same-name destination folder or duplicate names in the input block preview. Renaming an imported trainer changes name matching.
+
+Each trainer is verified independently. A failed group triggers an attempt to remove only its newly created documents. Successful groups remain. Check any reported leftovers before retrying, especially after a disconnect. Uploaded files and a newly created empty GM pack may remain after a failure. No existing artwork is overwritten.
+
+## Single NPC editor
+
+**Actors → NPC Upload** still supports manual entry, [v1 skill files](npc-template.json) and the base skills from a native human actor export. Select an existing actor explicitly before an update. Preview skill values, then save. Only name, supplied skills and chosen images change. Existing HP, inventory, notes, party, permissions and placed scene tokens are preserved. Use the normal sheets to edit already imported biographies and party members.
+
+## Validation and development
+
+The local test used Foundry 13.351 and Pokémon Tabletop United 1.05 system 4.4.3. It covered real batch imports through the sidebar, a full party, a reserve, custom uploads, sprite fallback, reload, GM and player visibility, duplicate prevention, invalid species and rollback after a simulated creation failure. Live Forge hosting remains untested.
+
+Use Node 22+ and run `node --test upload.test.js batch.test.js`. Set `PTU_CHARACTER_SOURCE` to the installed `src/module/actor/character/document.js` to include the native skill calculation check. Run `./package.ps1` from PowerShell to rebuild the versioned ZIP under `dist/` using an explicit file list.
+
+## Reuse
+
+Created for MrMints's A Ripple in Time campaign and released under the [MIT License](LICENSE). You may use, copy or modify this module. Adapt the branding and image directory to your campaign. Other systems and versions need changes to the compatibility gate, sheet bindings, skills and Pokémon generator. The package includes no campaign roster, proprietary game system, artwork or private notes.

@@ -1,0 +1,59 @@
+<div class="rb-content">
+  <div class="rb-scroll">
+    <header class="rb-heading">
+      <div><strong>Trainer roster</strong><p>Each trainer gets a folder with a linked Party and Box.</p></div>
+      <a href="{{template}}" download="batch-template.json"><i class="fas fa-download"></i> Batch template</a>
+    </header>
+    <div class="rb-fields">
+      <label class="npc-field">NPC files
+        <input type="file" name="sources" multiple accept=".json,application/json">
+        <small>One batch or several individual profiles.</small>
+      </label>
+      <label class="npc-field">Portraits and tokens
+        <input type="file" name="art" multiple accept="image/png,image/jpeg,image/webp,image/gif">
+        <small>Match by filename or use Name - Portrait.png and Name - Token.png.</small>
+      </label>
+    </div>
+    <details {{#if pasted}}{{#unless hasPreview}}open{{/unless}}{{/if}}>
+      <summary>Paste JSON</summary>
+      <textarea name="pasted" rows="6" aria-label="JSON roster" placeholder="Paste a batch or individual profile" spellcheck="false">{{pasted}}</textarea>
+    </details>
+    <label class="npc-field">Parent folder
+      <select name="parentId"><option value="">Actors (top level)</option>
+        {{#each options}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+      </select>
+    </label>
+    <p class="npc-hint">Creates new actors only. Completed imports are skipped. Other name conflicts stop preview. Preview checks image paths and prepares Pokémon with PTU.</p>
+    <div class="rb-review">
+      {{#if hasPreview}}
+        <div class="rb-summary"><b>{{count}} new trainers · {{total}} actors</b><span>{{path}}</span></div>
+        {{#if unused}}<p class="rb-warning">Unused images — {{unused}}</p>{{/if}}
+        {{#if hasNotes}}<p class="npc-hint">GM Info will use the Gamemaster-only Ripple NPC GM Notes compendium. It will be created if needed.</p>{{/if}}
+        {{#each rows}}
+          <details class="rb-person" {{#unless skip}}open{{/unless}}>
+            <summary><b>{{name}}</b> {{#if skip}}· Skip · {{skip}}{{else}}· Level {{level}} · Party {{party}} · Box {{box}}{{/if}}</summary>
+            {{#unless skip}}
+              <p>Portrait — {{portrait}}<br>Token — {{token}}<br>{{bio}} of 3 biography fields {{#if gm}}· GM note included{{/if}}</p>
+              <details><summary>Skill rolls</summary><small>{{skills}}</small></details>
+              {{#each members}}
+                <div class="rb-mon"><b>{{slot}} · {{name}}</b> ({{species}}, Lv. {{level}}{{#if shiny}}, shiny{{/if}})<br>
+                  <small>{{build}}<br>Portrait — {{portrait}} · Token — {{token}}</small></div>
+              {{/each}}
+              {{#each warnings}}<div class="rb-warning">{{this}}</div>{{/each}}
+            {{/unless}}
+          </details>
+        {{/each}}
+      {{/if}}
+      {{#each results}}
+        <div class="rb-result"><span><b>{{name}} · {{status}}</b><br>{{detail}}</span>
+          {{#if id}}<button type="button" data-action="openActor" data-id="{{id}}">View trainer</button>{{/if}}</div>
+      {{/each}}
+    </div>
+  </div>
+  <p class="npc-message" role="status" aria-live="polite">{{message}}</p>
+  <footer class="npc-actions">
+    <button type="button" data-action="resetBatch">Clear files</button>
+    <button type="button" data-action="previewBatch"><i class="fas fa-list-check"></i> Preview batch</button>
+    <button type="button" data-action="importBatch" {{#unless canSave}}disabled{{/unless}}><i class="fas fa-file-import"></i> Import{{#if count}} {{total}} actors{{/if}}</button>
+  </footer>
+</div>

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 import { MODULE_ID, SKILLS, RANKS, defaultProfile, parseProfile, validateProfile, prepareActor, saveActor, uploadImage, readActorProfile } from "./core.js";
 
-const nativePath = new URL("../.reference/carbon-release/ptu/src/module/actor/character/document.js", import.meta.url);
+const nativePath = process.env.PTU_CHARACTER_SOURCE || new URL("../.reference/carbon-release/ptu/src/module/actor/character/document.js", import.meta.url);
 let nativeSkills;
 if (fs.existsSync(nativePath)) {
   const source = fs.readFileSync(nativePath, "utf8");
@@ -164,7 +164,7 @@ test("portrait and token are assigned independently, never reused as each other"
   assert.equal(saved._source.img,"https://assets.example/portrait.png");
   assert.equal(saved._source.prototypeToken.texture.src,"https://assets.example/token.png");
 });
-test("the runtime module has no journal creation or Drive network access",()=>{
+test("the single editor has no journal creation or Drive network access",()=>{
   const main=fs.readFileSync(new URL("./main.js",import.meta.url),"utf8");
   assert.ok(!main.includes("JournalEntry"));assert.ok(!main.includes("fetch("));
   assert.equal(MODULE_ID,"ripple-npc-upload");
